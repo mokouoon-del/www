@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>みずあみだ</title>
+
+<!-- フォント -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Old+Mincho:wght@700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg1:#dff7ff;
+  --bg2:#bfefff;
+
+  --card:rgba(255,255,255,.84);
+  --card-text:#14425a;
+
+  --btn:#59c7ff;
+  --btn-pressed:#2faeea;
+  --btn-ready:#8ad8ff;
+
+  --line:#8fdcff;
+  --glow:#c9f3ff;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  padding:16px;
+  text-align:center;
+  font-family:'Zen Kaku Gothic New',sans-serif;
+  color:var(--card-text);
+
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255,255,255,.55) 0 6%, transparent 7%),
+    radial-gradient(circle at 80% 20%, rgba(255,255,255,.35) 0 5%, transparent 6%),
+    radial-gradient(circle at 50% 8%, rgba(255,255,255,.45) 0 7%, transparent 8%),
+    linear-gradient(180deg,var(--bg1),var(--bg2));
+}
+
+.card{
+  max-width:420px;
+  margin:0 auto;
+  padding:22px;
+  border-radius:28px;
+  background:var(--card);
+  box-shadow:
+    0 14px 34px rgba(24,66,90,.18),
+    inset 0 1px 0 rgba(255,255,255,.75);
+  backdrop-filter: blur(8px);
+}
+
+h1{
+  margin:0;
+  font-size:44px;
+  color:#2f6f8a;
+  font-family:'Zen Old Mincho',serif;
+  letter-spacing:.08em;
+  text-shadow:0 0 12px rgba(255,255,255,.9);
+  animation:titleGlow 4s ease-in-out infinite;
+}
+
+@keyframes titleGlow{
+  0%,100%{ text-shadow:0 0 10px rgba(255,255,255,.8); }
+  50%{ text-shadow:0 0 18px rgba(255,255,255,1),0 0 28px rgba(201,243,255,.7); }
+}
+
+.sub{
+  margin:8px 0 18px;
+  color:#3d6f86;
+}
+
+select,input,button{
+  width:100%;
+  border:none;
+  border-radius:16px;
+  padding:16px;
+  margin:10px 0;
+  font-size:20px;
+}
+
+select,input{
+  background:#ffffff;
+  color:#18364a;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.08);
+}
+
+button{
+  background:var(--btn);
+  color:#fff;
+  font-weight:800;
+  transition:
+    transform .12s ease,
+    background .2s ease,
+    box-shadow .2s ease;
+  box-shadow:0 8px 18px rgba(47,174,234,.25);
+}
+
+button:active{
+  transform:scale(.98);
+}
+
+button.pressed{
+  background:var(--btn-pressed);
+  box-shadow:
+    0 0 18px rgba(47,174,234,.55),
+    0 0 34px rgba(47,174,234,.28);
+}
+
+button.ready{
+  background:var(--btn-ready);
+}
+
+#hint{
+  min-height:28px;
+  margin-top:4px;
+  color:#2f6f8a;
+  font-weight:700;
+  opacity:0;
+  transform:translateY(4px);
+  transition:opacity .3s ease, transform .3s ease;
+}
+
+#hint.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+#numbers{
+  display:flex;
+  justify-content:space-around;
+  margin:18px 0 8px;
+}
+
+.num{
+  width:64px;
+  height:64px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:28px;
+  font-weight:900;
+  color:#16516c;
+  background:#ffffff;
+  border:3px solid rgba(143,220,255,.8);
+  transition:transform .12s ease, box-shadow .2s ease;
+  user-select:none;
+}
+
+.num.active{
+  transform:scale(1.08);
+  box-shadow:
+    0 0 0 8px rgba(143,220,255,.22),
+    0 0 18px rgba(89,199,255,.55);
+}
+
+svg{
+  width:100%;
+  height:auto;
+  overflow:visible;
+  margin-top:10px;
+}
+
+.base-line{
+  stroke:#b6e6ff;
+  stroke-width:3;
+  stroke-linecap:round;
+}
+
+.water-line{
+  fill:none;
+  stroke:#59c7ff;
+  stroke-width:6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  filter:
+    drop-shadow(0 0 3px #ffffff)
+    drop-shadow(0 0 10px rgba(89,199,255,.75));
+}
+
+.drop{
+  fill:#ffffff;
+  stroke:#8fdcff;
+  stroke-width:1;
+  filter:drop-shadow(0 0 8px rgba(255,255,255,.95));
+}
+
+.bubble{
+  fill:rgba(255,255,255,.9);
+  stroke:#9ddfff;
+  stroke-width:1;
+}
+
+.ripple{
+  fill:none;
+  stroke:rgba(143,220,255,.95);
+  stroke-width:2;
+}
+
+#flash{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.92) 0%,rgba(223,247,255,.65) 35%,rgba(191,239,255,.18) 58%,transparent 75%);
+  opacity:0;
+  z-index:15;
+}
+
+#resultOverlay{
+  position:fixed;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(20,66,90,.24);
+  z-index:20;
+  padding:20px;
+}
+
+#resultBox{
+  width:100%;
+  max-width:340px;
+  padding:28px 22px;
+  border-radius:28px;
+  background:rgba(255,255,255,.94);
+  color:#16384b;
+  box-shadow:0 18px 42px rgba(20,66,90,.22);
+  transform:scale(.92);
+}
+
+#onomatope{
+  font-family:'Zen Old Mincho',serif;
+  font-size:18px;
+  font-weight:700;
+  color:#2f6f8a;
+  opacity:0;
+  margin-bottom:6px;
+}
+
+#resultText{
+  font-size:40px;
+  font-weight:900;
+  color:#1f5f7a;
+  margin:10px 0 22px;
+  word-break:break-word;
+  text-shadow:0 0 10px rgba(201,243,255,.8);
+}
+
+@keyframes pop{
+  0%{transform:scale(.84)}
+  70%{transform:scale(1.05)}
+  100%{transform:scale(1)}
+}
+
+.pop{
+  animation:pop .42s cubic-bezier(.2,.9,.2,1);
+}
+
+.footer{
+  margin-top:14px;
+  font-size:12px;
+  color:#4b7c91;
+}
+</style>
+</head>
+<body>
+
+<div id="flash"></div>
+
+<div class="card">
+  <h1>みずあみだ</h1>
+  <p class="sub">さらさら、水の流れにまかせて。</p>
+
+  <label>本数をえらぶ</label>
+  <select id="count">
+    <option value="2">2本</option>
+    <option value="3">3本</option>
+    <option value="4">4本</option>
+    <option value="5">5本</option>
+  </select>
+
+  <div id="inputs"></div>
+
+  <button id="makeBtn">あみだを作る</button>
+  <div id="hint"></div>
+
+  <div id="numbers"></div>
+
+  <svg id="board" viewBox="0 0 360 420"></svg>
+
+  <div class="footer">ぷくぷく、さらさら。涼しい気分で。</div>
+</div>
+
+<div id="resultOverlay">
+  <div id="resultBox">
+    <div id="onomatope">プシャ！</div>
+    <div style="opacity:.7;font-size:14px">結果</div>
+    <div id="resultText"></div>
+    <button id="againBtn">もう一回</button>
+  </div>
+</div>
+
+<script>
+const countEl=document.getElementById('count');
+const inputsEl=document.getElementById('inputs');
+const numbersEl=document.getElementById('numbers');
+const board=document.getElementById('board');
+const resultOverlay=document.getElementById('resultOverlay');
+const resultBox=document.getElementById('resultBox');
+const resultText=document.getElementById('resultText');
+const onomatope=document.getElementById('onomatope');
+const againBtn=document.getElementById('againBtn');
+const makeBtn=document.getElementById('makeBtn');
+const hint=document.getElementById('hint');
+const flash=document.getElementById('flash');
+
+let count=2;
+let labels=[];
+let paths=[];
+let segments=[];
+
+function renderInputs(){
+  count=Number(countEl.value);
+  inputsEl.innerHTML='';
+  for(let i=0;i<count;i++){
+    const input=document.createElement('input');
+    input.maxLength=20;
+    inputsEl.appendChild(input);
+  }
+}
+countEl.addEventListener('change',renderInputs);
+renderInputs();
+
+makeBtn.addEventListener('click',()=>{
+  makeBtn.classList.add('pressed');
+  makeBtn.textContent='作成中…';
+
+  setTimeout(()=>{
+    makeAmida();
+    makeBtn.classList.remove('pressed');
+    makeBtn.classList.add('ready');
+    makeBtn.textContent='あみだを作る';
+
+    hint.textContent='番号を選んでタップ！';
+    hint.classList.add('show');
+  },220);
+});
+
+function makeAmida(){
+  labels=[...inputsEl.querySelectorAll('input')]
+    .map((i,idx)=>i.value.trim()||`内容${idx+1}`);
+
+  board.innerHTML='';
+  numbersEl.innerHTML='';
+  paths=[];
+  segments=[];
+
+  const top=20;
+  const bottom=390;
+  const xs=[];
+  const gap=300/(count-1);
+
+  for(let i=0;i<count;i++){
+    xs.push(30+gap*i);
+
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',xs[i]);
+    line.setAttribute('y1',top);
+    line.setAttribute('x2',xs[i]);
+    line.setAttribute('y2',bottom);
+    line.setAttribute('class','base-line');
+    board.appendChild(line);
+
+    const n=document.createElement('div');
+    n.className='num';
+    n.textContent=i+1;
+    n.addEventListener('click',()=>startAnimation(i,n));
+    numbersEl.appendChild(n);
+  }
+
+  for(let y=70;y<360;y+=45){
+    for(let i=0;i<count-1;i++){
+      if(Math.random()<0.45){
+        const h=document.createElementNS('http://www.w3.org/2000/svg','line');
+        h.setAttribute('x1',xs[i]);
+        h.setAttribute('y1',y);
+        h.setAttribute('x2',xs[i+1]);
+        h.setAttribute('y2',y);
+        h.setAttribute('class','base-line');
+        board.appendChild(h);
+
+        segments.push({x1:xs[i],y1:y,x2:xs[i+1],y2:y});
+      }
+    }
+  }
+
+  for(let start=0;start<count;start++){
+    let xIndex=start;
+    let y=top;
+    const pts=[{x:xs[xIndex],y}];
+
+    const sorted=[...segments].sort((a,b)=>a.y1-b.y1);
+
+    for(const s of sorted){
+      if(s.y1>y) pts.push({x:xs[xIndex],y:s.y1});
+
+      if(Math.abs(xs[xIndex]-s.x1)<1 && s.y1>=y){
+        xIndex++;
+        pts.push({x:xs[xIndex],y:s.y1});
+        y=s.y1;
+      }else if(Math.abs(xs[xIndex]-s.x2)<1 && s.y1>=y){
+        xIndex--;
+        pts.push({x:xs[xIndex],y:s.y1});
+        y=s.y1;
+      }
+    }
+
+    pts.push({x:xs[xIndex],y:bottom});
+    paths[start]={points:pts,result:xIndex};
+  }
+}
+
+function pathToD(points){
+  return points.map((p,i)=>`${i===0?'M':'L'} ${p.x} ${p.y}`).join(' ');
+}
+
+function emitBubble(x,y){
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx',x);
+  c.setAttribute('cy',y);
+  c.setAttribute('r',2+Math.random()*2);
+  c.setAttribute('class','bubble');
+  board.appendChild(c);
+
+  c.animate([
+    {transform:'translate(0,0)',opacity:.9},
+    {transform:`translate(${(Math.random()-.5)*10}px,-18px)`,opacity:0}
+  ],{
+    duration:650+Math.random()*250,
+    easing:'ease-out'
+  });
+
+  setTimeout(()=>c.remove(),950);
+}
+
+function emitSplash(x,y){
+  for(let i=0;i<8;i++){
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',x);
+    c.setAttribute('cy',y);
+    c.setAttribute('r',2+Math.random()*3);
+    c.setAttribute('class','bubble');
+    board.appendChild(c);
+
+    const angle=(-Math.PI/2)+(Math.random()-0.5)*1.6;
+    const dist=18+Math.random()*28;
+
+    c.animate([
+      {transform:'translate(0,0)',opacity:1},
+      {transform:`translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px)`,opacity:0}
+    ],{
+      duration:520+Math.random()*180,
+      easing:'ease-out'
+    });
+
+    setTimeout(()=>c.remove(),900);
+  }
+}
+
+function emitRipple(x,y){
+  for(let i=0;i<2;i++){
+    const r=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    r.setAttribute('cx',x);
+    r.setAttribute('cy',y);
+    r.setAttribute('r',6);
+    r.setAttribute('class','ripple');
+    board.appendChild(r);
+
+    r.animate([
+      {r:6,opacity:.9},
+      {r:26+i*10,opacity:0}
+    ],{
+      duration:700+i*120,
+      easing:'ease-out'
+    });
+
+    setTimeout(()=>r.remove(),1000);
+  }
+}
+
+function waterFlash(){
+  flash.animate([
+    {opacity:0},
+    {opacity:.9},
+    {opacity:0}
+  ],{
+    duration:600,
+    easing:'ease-out'
+  });
+}
+
+function startAnimation(start,buttonEl){
+  document.querySelectorAll('.num').forEach(n=>n.classList.remove('active'));
+  buttonEl.classList.add('active');
+
+  emitRipple(180,24);
+
+  board.querySelectorAll('.water-line,.drop,.bubble,.ripple').forEach(el=>el.remove());
+
+  const info=paths[start];
+  if(!info) return;
+
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d',pathToD(info.points));
+  path.setAttribute('class','water-line');
+  board.appendChild(path);
+
+  const length=path.getTotalLength();
+  path.style.strokeDasharray=length;
+  path.style.strokeDashoffset=length;
+
+  const drop=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  drop.setAttribute('r',6);
+  drop.setAttribute('class','drop');
+  board.appendChild(drop);
+
+  const duration=4000;
+  const startTime=performance.now();
+  let lastBubble=0;
+
+  function frame(now){
+    const t=Math.min(1,(now-startTime)/duration);
+    path.style.strokeDashoffset=length*(1-t);
+
+    const point=path.getPointAtLength(length*t);
+    drop.setAttribute('cx',point.x);
+    drop.setAttribute('cy',point.y);
+
+    if(now-lastBubble>160){
+      emitBubble(point.x,point.y);
+      lastBubble=now;
+    }
+
+    if(t<1){
+      requestAnimationFrame(frame);
+    }else{
+      emitRipple(point.x,point.y);
+
+      setTimeout(()=>{
+        waterFlash();
+
+        setTimeout(()=>{
+          resultText.textContent=labels[info.result];
+          resultOverlay.style.display='flex';
+
+          resultBox.classList.remove('pop');
+          void resultBox.offsetWidth;
+          resultBox.classList.add('pop');
+
+          onomatope.animate([
+            {opacity:0,transform:'translateY(6px)'},
+            {opacity:1,transform:'translateY(0)'}
+          ],{
+            duration:260,
+            fill:'forwards'
+          });
+        },360);
+
+      },120);
+    }
+  }
+
+  requestAnimationFrame(frame);
+}
+
+againBtn.addEventListener('click',()=>{
+  resultOverlay.style.display='none';
+
+  board.querySelectorAll('.water-line,.drop,.bubble,.ripple').forEach(el=>el.remove());
+
+  document.querySelectorAll('.num').forEach(n=>n.classList.remove('active'));
+
+  makeBtn.classList.remove('ready');
+  makeBtn.classList.remove('pressed');
+  makeBtn.textContent='あみだを作る';
+
+  hint.textContent='番号を選んでタップ！';
+  hint.classList.add('show');
+});
+
+makeAmida();
+</script>
+</body>
+</html>
